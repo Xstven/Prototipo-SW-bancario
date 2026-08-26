@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nexus Bank - Portal Transaccional</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         :root {
             --primary: #0f172a;
@@ -14,27 +15,27 @@
         }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-color); margin: 0; padding: 0; color: var(--text-dark); }
         h1, h2, h3 { margin-top: 0; }
-        .login-container { display: flex; height: 100vh; justify-content: center; align-items: center; }
-        .login-box { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); width: 100%; max-width: 350px; text-align: center; }
-        .login-box h2 { color: var(--primary); margin-bottom: 25px; }
+        .login-container { display: flex; height: 100vh; justify-content: center; align-items: center; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); }
+        .login-box { background: white; padding: 40px; border-radius: 16px; box-shadow: 0 15px 35px rgba(0,0,0,0.2); width: 100%; max-width: 380px; text-align: center; }
+        .login-box h2 { color: var(--primary); margin-bottom: 25px; font-size: 26px; }
         .input-group { margin-bottom: 20px; text-align: left; }
-        .input-group label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; color: var(--text-light); }
-        .input-group input, .input-group select { width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; box-sizing: border-box; outline: none; transition: border 0.3s; }
-        .input-group input:focus { border-color: var(--secondary); }
+        .input-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; }
+        .input-group input, .input-group select { width: 100%; padding: 12px 15px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; outline: none; transition: all 0.3s; font-size: 15px; }
+        .input-group input:focus { border-color: var(--secondary); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); }
         .btn { width: 100%; background: var(--secondary); color: white; border: none; padding: 12px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: background 0.3s; }
         .btn:hover { background: #2563eb; }
         .dashboard { display: none; height: 100vh; flex-direction: row; }
-        .sidebar { width: 250px; background: var(--primary); color: white; padding: 20px 0; display: flex; flex-direction: column; }
-        .sidebar-logo { text-align: center; font-size: 24px; font-weight: bold; margin-bottom: 40px; letter-spacing: 1px; }
-        .menu-item { padding: 15px 25px; cursor: pointer; transition: background 0.3s; font-size: 15px; }
-        .menu-item:hover, .menu-item.active { background: #1e293b; border-left: 4px solid var(--secondary); }
+        .sidebar { width: 260px; background: var(--primary); color: white; padding: 25px 0; display: flex; flex-direction: column; box-shadow: 4px 0 10px rgba(0,0,0,0.05); }
+        .sidebar-logo { text-align: center; font-size: 22px; font-weight: bold; margin-bottom: 40px; letter-spacing: 1.5px; color: #60a5fa; }
+        .menu-item { padding: 14px 25px; cursor: pointer; transition: all 0.3s; font-size: 15px; display: flex; align-items: center; gap: 12px; color: #94a3b8; }
+        .menu-item:hover, .menu-item.active { background: #1e293b; color: white; border-left: 4px solid var(--secondary); }
         .main-content { flex: 1; padding: 40px; overflow-y: auto; }
         .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; border-bottom: 1px solid #e2e8f0; padding-bottom: 15px; }
         .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); margin-bottom: 20px; border: 1px solid #f1f5f9; }
-        .balance { font-size: 32px; font-weight: bold; color: var(--secondary); margin: 10px 0; }
+        .balance { font-size: 34px; font-weight: bold; color: var(--secondary); margin: 10px 0; }
         .section { display: none; }
         .section.active { display: block; }
-        .toast { visibility: hidden; min-width: 250px; background-color: #10b981; color: #fff; text-align: center; border-radius: 8px; padding: 16px; position: fixed; z-index: 1; right: 30px; bottom: 30px; font-size: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); opacity: 0; transition: opacity 0.5s, visibility 0.5s; }
+        .toast { visibility: hidden; min-width: 280px; background-color: #10b981; color: #fff; text-align: center; border-radius: 8px; padding: 16px; position: fixed; z-index: 10; right: 30px; bottom: 30px; font-size: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); opacity: 0; transition: opacity 0.5s, visibility 0.5s; }
         .toast.show { visibility: visible; opacity: 1; }
     </style>
 </head>
@@ -44,109 +45,141 @@
         <div class="login-box">
             <h2>Nexus Bank</h2>
             <div class="input-group">
-                <label>Usuario</label>
-                <input type="text" id="userInput" placeholder="Ingresa tu documento">
+                <label>Documento de Usuario</label>
+                <input type="text" id="userInput" placeholder="Ej. 1023456">
             </div>
             <div class="input-group">
-                <label>Contraseña</label>
-                <input type="password" id="passInput" placeholder="••••••••">
+                <label>Contraseña (Mín. 4 dígitos)</label>
+                <input type="password" id="passInput" placeholder="••••">
             </div>
-            <button class="btn" onclick="login()">Ingresar al portal</button>
+            <button class="btn" onclick="login()">Ingresar al Portal</button>
         </div>
     </div>
 
     <div class="dashboard" id="dashboardScreen">
         <div class="sidebar">
-            <div class="sidebar-logo">Nexus Bank</div>
-            <div class="menu-item active" onclick="switchTab('resumen', this)">Resumen de Cuentas</div>
-            <div class="menu-item" onclick="switchTab('transferencias', this)">Transferencias</div>
-            <div class="menu-item" onclick="switchTab('pagos', this)">Pago de Servicios</div>
-            <div class="menu-item" onclick="switchTab('creditos', this)">Simulador de Créditos</div>
+            <div class="sidebar-logo">NEXUS BANK</div>
+            <div class="menu-item active" onclick="switchTab('resumen', this)"><i data-lucide="wallet"></i> Resumen de Cuentas</div>
+            <div class="menu-item" onclick="switchTab('transferencias', this)"><i data-lucide="send"></i> Transferencias</div>
+            <div class="menu-item" onclick="switchTab('pagos', this)"><i data-lucide="receipt"></i> Pago de Servicios</div>
+            <div class="menu-item" onclick="switchTab('creditos', this)"><i data-lucide="calculator"></i> Simulador de Créditos</div>
             <div style="flex-grow: 1;"></div>
-            <div class="menu-item" style="color: #ef4444;" onclick="logout()">Cerrar Sesión</div>
+            <div class="menu-item" style="color: #f87171;" onclick="logout()"><i data-lucide="log-out"></i> Cerrar Sesión</div>
         </div>
 
         <div class="main-content">
             <div class="header">
                 <h2 id="sectionTitle">Resumen de Cuentas</h2>
-                <div style="font-weight: 600;">Hola, <span id="userNameDisplay">Cliente</span></div>
+                <div style="font-weight: 600; background: #e2e8f0; padding: 8px 15px; border-radius: 20px; font-size: 14px;">Usuario: <span id="userNameDisplay">Cliente</span></div>
             </div>
 
             <div id="resumen" class="section active">
                 <div class="card">
-                    <h3>Cuenta de Ahorros Principal</h3>
-                    <p style="color: var(--text-light);">No. 4568-XXXX-XXXX-9012</p>
+                    <h3 style="display: flex; align-items: center; gap: 8px;"><i data-lucide="credit-card" style="color: var(--secondary);"></i> Cuenta de Ahorros Principal</h3>
+                    <p style="color: var(--text-light); margin-bottom: 5px;">No. 4568-XXXX-XXXX-9012</p>
                     <div class="balance" id="saldoDisplay">$ 50,000,000</div>
-                    <p style="font-size: 13px; color: #10b981;">Estado: Activa</p>
+                    <p style="font-size: 13px; color: #10b981; font-weight: 600;">● Estado: Activa y Segura</p>
+                </div>
+
+                <div class="card">
+                    <h3>Últimos Movimientos en Tiempo Real</h3>
+                    <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+                        <thead>
+                            <tr style="border-bottom: 2px solid #e2e8f0; text-align: left; color: var(--text-light); font-size: 13px;">
+                                <th style="padding: 10px;">Concepto</th>
+                                <th style="padding: 10px;">Hora</th>
+                                <th style="padding: 10px; text-align: right;">Monto</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historialMovimientos">
+                            <tr style="border-bottom: 1px solid #f1f5f9;">
+                                <td style="padding: 12px 10px; font-weight: 500;">Depósito Inicial Apertura</td>
+                                <td style="padding: 12px 10px; color: var(--text-light); font-size: 13px;" id="horaInicial">--:--:--</td>
+                                <td style="padding: 12px 10px; text-align: right; color: #10b981; font-weight: 600;">+ $ 50,000,000</td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
 
             <div id="transferencias" class="section">
-                <div class="card" style="max-width: 500px;">
-                    <h3>Realizar una Transferencia</h3>
+                <div class="card" style="max-width: 550px;">
+                    <h3>Realizar Transferencia Bancaria</h3>
                     <div class="input-group">
                         <label>Banco Destino</label>
                         <select>
                             <option>Mismo Banco (Nexus Bank)</option>
-                            <option>Banco Externo</option>
+                            <option>Banco Externo Nacional</option>
                         </select>
                     </div>
                     <div class="input-group">
-                        <label>Número de Cuenta</label>
+                        <label>Número de Cuenta Destino</label>
                         <input type="text" placeholder="Ej. 123456789">
                     </div>
                     <div class="input-group">
                         <label>Monto a transferir ($)</label>
                         <input type="number" id="montoTransferencia" placeholder="0">
                     </div>
-                    <button class="btn" onclick="procesarTransaccion()">Enviar Dinero</button>
+                    <button class="btn" onclick="procesarTransaccion('transferencia')">Confirmar Transferencia</button>
                 </div>
             </div>
 
             <div id="pagos" class="section">
-                <div class="card" style="max-width: 500px;">
-                    <h3>Pago de Facturas y Convenios</h3>
+                <div class="card" style="max-width: 550px;">
+                    <h3>Pago de Servicios y Facturas</h3>
                     <div class="input-group">
-                        <label>Servicio a pagar</label>
-                        <select>
-                            <option>Energía Eléctrica</option>
-                            <option>Acueducto</option>
-                            <option>Internet / Telefonía</option>
-                            <option>Tarjeta de Crédito</option>
+                        <label>Convenio o Servicio</label>
+                        <select id="selectServicio" onchange="toggleOperador()">
+                            <option value="enel">Enel Colombia</option>
+                            <option value="acueducto">Acueducto</option>
+                            <option value="telefonia">Internet y Telefonía</option>
+                            <option value="tarjeta">Tarjeta de Crédito</option>
                         </select>
                     </div>
+                    
+                    <div class="input-group" id="grupoOperador" style="display: none;">
+                        <label>Operador</label>
+                        <select id="selectOperador">
+                            <option value="Claro">Claro</option>
+                            <option value="ETB">ETB</option>
+                            <option value="Movistar">Movistar</option>
+                            <option value="Tigo">Tigo</option>
+                        </select>
+                    </div>
+
                     <div class="input-group">
                         <label>Referencia de Pago</label>
-                        <input type="text" placeholder="Número de factura">
+                        <input type="text" placeholder="Número de referencia de factura">
                     </div>
                     <div class="input-group">
                         <label>Valor a Pagar ($)</label>
                         <input type="number" id="montoPago" placeholder="0">
                     </div>
-                    <button class="btn" onclick="procesarTransaccion('pago')">Realizar Pago</button>
+                    <button class="btn" onclick="procesarTransaccion('pago')">Pagar Factura</button>
                 </div>
             </div>
 
             <div id="creditos" class="section">
-                <div class="card" style="max-width: 500px;">
-                    <h3>Simulador de Libre Inversión</h3>
+                <div class="card" style="max-width: 550px;">
+                    <h3>Simulador de Crédito de Libre Inversión</h3>
                     <div class="input-group">
-                        <label>Monto solicitado ($)</label>
-                        <input type="number" id="montoCredito" placeholder="Ej. 5000000">
+                        <label>Monto Solicitado ($)</label>
+                        <input type="number" id="montoCredito" placeholder="Ej. 10000000">
                     </div>
                     <div class="input-group">
-                        <label>Plazo (Meses)</label>
+                        <label>Plazo a elegir</label>
                         <select id="plazoCredito">
                             <option value="12">12 meses</option>
                             <option value="24">24 meses</option>
                             <option value="36">36 meses</option>
+                            <option value="48">48 meses</option>
                         </select>
                     </div>
-                    <button class="btn" onclick="simularCredito()">Calcular Cuota</button>
+                    <button class="btn" onclick="simularCredito()">Calcular Cuota Mensual</button>
                     
-                    <div id="resultadoCredito" style="margin-top: 20px; display: none; padding: 15px; background: #f0fdf4; border-radius: 8px; border: 1px solid #bbf7d0;">
-                        <strong>Cuota mensual aproximada:</strong> <br>
-                        <span id="cuotaDisplay" style="font-size: 24px; color: #166534; font-weight: bold;">$0</span>
+                    <div id="resultadoCredito" style="margin-top: 20px; display: none; padding: 20px; background: #f0fdf4; border-radius: 8px; border: 1px solid #bbf7d0;">
+                        <strong style="color: #166534;">Cuota mensual estimada:</strong> <br>
+                        <span id="cuotaDisplay" style="font-size: 28px; color: #15803d; font-weight: bold;">$0</span>
                     </div>
                 </div>
             </div>
@@ -157,16 +190,21 @@
     <div id="toastNotif" class="toast">Operación exitosa</div>
 
     <script>
+        lucide.createIcons();
+
         let saldoActual = 50000000;
+        document.getElementById('horaInicial').innerText = new Date().toLocaleTimeString();
 
         function login() {
             const user = document.getElementById('userInput').value;
-            if(user.trim() !== "") {
+            const pass = document.getElementById('passInput').value;
+            
+            if(user.trim() !== "" && pass.length >= 4) {
                 document.getElementById('userNameDisplay').innerText = user;
                 document.getElementById('loginScreen').style.display = 'none';
                 document.getElementById('dashboardScreen').style.display = 'flex';
             } else {
-                alert('Por favor ingresa un usuario.');
+                alert('Por favor ingresa un usuario válido y una contraseña de al menos 4 dígitos.');
             }
         }
 
@@ -175,20 +213,30 @@
             document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
             document.getElementById(tabId).classList.add('active');
             element.classList.add('active');
-            document.getElementById('sectionTitle').innerText = element.innerText;
+            document.getElementById('sectionTitle').innerText = element.innerText.trim();
         }
 
-        function procesarTransaccion(tipo = 'transferencia') {
+        function toggleOperador() {
+            const servicio = document.getElementById('selectServicio').value;
+            const grupoOperador = document.getElementById('grupoOperador');
+            if (servicio === 'telefonia') {
+                grupoOperador.style.display = 'block';
+            } else {
+                grupoOperador.style.display = 'none';
+            }
+        }
+
+        function procesarTransaccion(tipo) {
             const inputId = tipo === 'transferencia' ? 'montoTransferencia' : 'montoPago';
             const monto = parseInt(document.getElementById(inputId).value);
 
             if (isNaN(monto) || monto <= 0) {
-                alert('Ingresa un monto válido mayor a cero.');
+                alert('Por favor ingresa un monto válido mayor a cero.');
                 return;
             }
 
             if (monto > saldoActual) {
-                alert('Fondos insuficientes para realizar esta operación.');
+                alert('Fondos insuficientes para procesar esta operación.');
                 return;
             }
 
@@ -196,7 +244,28 @@
             document.getElementById('saldoDisplay').innerText = '$ ' + saldoActual.toLocaleString('es-CO');
             document.getElementById(inputId).value = '';
             
-            mostrarToast(tipo === 'transferencia' ? 'Transferencia realizada y notificada con éxito.' : 'Pago procesado correctamente.');
+            const tabla = document.getElementById('historialMovimientos');
+            const fecha = new Date().toLocaleTimeString();
+            let concepto = tipo === 'transferencia' ? 'Transferencia Bancaria' : 'Pago de Servicio';
+            
+            if (tipo === 'pago') {
+                const servicioSelect = document.getElementById('selectServicio');
+                const textoServicio = servicioSelect.options[servicioSelect.selectedIndex].text;
+                if (servicioSelect.value === 'telefonia') {
+                    const operadorSelect = document.getElementById('selectOperador');
+                    concepto = `Pago ${textoServicio} (${operadorSelect.value})`;
+                } else {
+                    concepto = `Pago ${textoServicio}`;
+                }
+            }
+            
+            tabla.innerHTML = `<tr style="border-bottom: 1px solid #f1f5f9;">
+                <td style="padding: 12px 10px; font-weight: 500;">${concepto}</td>
+                <td style="padding: 12px 10px; color: var(--text-light); font-size: 13px;">${fecha}</td>
+                <td style="padding: 12px 10px; text-align: right; color: #ef4444; font-weight: 600;">- $ ${monto.toLocaleString('es-CO')}</td>
+            </tr>` + tabla.innerHTML;
+
+            mostrarToast(tipo === 'transferencia' ? '¡Transferencia realizada con éxito!' : '¡Pago de servicio procesado con éxito!');
         }
 
         function simularCredito() {
@@ -204,7 +273,7 @@
             const plazo = parseInt(document.getElementById('plazoCredito').value);
             
             if (isNaN(monto) || monto <= 0) {
-                alert('Ingresa un monto válido para simular.');
+                alert('Ingresa un monto válido para simular el crédito.');
                 return;
             }
 
@@ -219,7 +288,7 @@
             const toast = document.getElementById("toastNotif");
             toast.innerText = mensaje;
             toast.classList.add("show");
-            setTimeout(() => { toast.classList.remove("show"); }, 3000);
+            setTimeout(() => { toast.classList.remove("show"); }, 3500);
         }
 
         function logout() {
@@ -230,6 +299,5 @@
             switchTab('resumen', document.querySelectorAll('.menu-item')[0]);
         }
     </script>
-
 </body>
 </html>
